@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Grand Quiz — Tradle • Vrai ou Faux • Monuments • Cinéma</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273549;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+  .app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+  }
+  /* Top bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 22px;
+    background: rgba(15, 23, 42, 0.92);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    gap: 12px;
+    z-index: 10;
+  }
+  .nav-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    padding: 7px 15px;
+    border-radius: 999px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pill:hover { color: var(--text); border-color: var(--accent); }
+  .pill.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 17px;
+    color: var(--muted);
+  }
+  .btn-icon {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn-icon:hover { background: var(--surface-2); }
+
+  /* Progress bar */
+  .progress-track {
+    width: 100%;
+    height: 3px;
+    background: rgba(148, 163, 184, 0.15);
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width 0.25s ease;
+  }
+
+  /* Stage */
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 28px;
+    position: relative;
+    overflow-y: auto;
+  }
+  .slide {
+    width: 100%;
+    height: 100%;
+    max-width: 1480px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    animation: fadeIn 0.22s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Cover / Section intros */
+  .tag {
+    display: inline-block;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    margin-bottom: 18px;
+  }
+  .hero-title {
+    font-size: clamp(48px, 6.2vw, 88px);
+    font-weight: 900;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 18px;
+  }
+  .hero-sub {
+    font-size: clamp(24px, 2.8vw, 36px);
+    color: var(--muted);
+    max-width: 1080px;
+    line-height: 1.45;
+  }
+  .cards-4 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-top: 30px;
+    width: 100%;
+    max-width: 1120px;
+  }
+  .menu-card {
+    background: var(--surface);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 16px;
+    padding: 24px 24px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .menu-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .menu-card .num { font-size: 17px; font-weight: 800; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; }
+  .menu-card h3 { font-size: 31px; margin: 8px 0 6px; }
+  .menu-card p { font-size: 21px; color: var(--muted); line-height: 1.4; }
+
+  .stage.fullscreen-media {
+    padding: 6px 10px;
+  }
+  .tradle-full {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tradle-full img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+  }
+  .tradle-overlay {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 90%;
+    background: rgba(15, 23, 42, 0.94);
+    border: 2px solid var(--green);
+    border-radius: 14px;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+    animation: fadeIn 0.2s ease;
+  }
+  .media-layout {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .media-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 1360px;
+  }
+  .media-title { font-size: 34px; font-weight: 800; }
+  .media-frame {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .media-frame img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 12px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    background: #fff;
+  }
+  .monument-frame img {
+    background: #0b1220;
+    border: 2px solid rgba(148, 163, 184, 0.2);
+  }
+
+  /* Vrai / Faux slide */
+  .vf-card {
+    background: var(--surface);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 22px;
+    padding: 40px 48px;
+    max-width: 1240px;
+    width: 100%;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  }
+  .vf-statement {
+    font-size: clamp(34px, 4.2vw, 52px);
+    font-weight: 800;
+    line-height: 1.28;
+    margin: 14px 0 28px;
+  }
+  .vf-badges {
+    display: flex;
+    justify-content: center;
+    gap: 22px;
+    margin-bottom: 12px;
+  }
+  .vf-choice {
+    padding: 12px 34px;
+    border-radius: 14px;
+    font-size: 27px;
+    font-weight: 800;
+    border: 2px solid rgba(148, 163, 184, 0.25);
+    color: var(--muted);
+    background: rgba(15, 23, 42, 0.5);
+  }
+
+  /* QCM Cinéma slide */
+  .qcm-card {
+    background: var(--surface);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 22px;
+    padding: 24px 36px;
+    max-width: 1360px;
+    width: 100%;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+    text-align: left;
+  }
+  .qcm-question {
+    font-size: clamp(26px, 3vw, 38px);
+    font-weight: 800;
+    line-height: 1.28;
+    margin: 8px 0 18px;
+  }
+  .qcm-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .qcm-option {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.55);
+    border: 1.5px solid rgba(148, 163, 184, 0.2);
+    font-size: clamp(20px, 2.1vw, 27px);
+    line-height: 1.3;
+    color: var(--text);
+    transition: all 0.2s ease;
+  }
+  .qcm-letter {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qcm-option.correct {
+    background: rgba(34, 197, 94, 0.18);
+    border-color: var(--green);
+    font-weight: 700;
+  }
+  .qcm-option.correct .qcm-letter {
+    background: var(--green);
+    color: #0f172a;
+  }
+  .qcm-option.dimmed {
+    opacity: 0.4;
+  }
+
+  /* Reveal box */
+  .reveal-area {
+    width: 100%;
+    max-width: 1260px;
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-reveal {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #0f172a;
+    border: none;
+    padding: 15px 34px;
+    border-radius: 14px;
+    font-size: 23px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.28);
+    transition: transform 0.12s;
+  }
+  .btn-reveal:hover { transform: scale(1.03); }
+  .answer-banner {
+    width: 100%;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1.5px solid rgba(34, 197, 94, 0.55);
+    border-radius: 14px;
+    padding: 16px 24px;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    animation: fadeIn 0.2s ease;
+  }
+  .answer-banner.false-ans {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.55);
+  }
+  .answer-verdict {
+    font-size: 32px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+  .answer-detail {
+    font-size: 23px;
+    color: #e2e8f0;
+    line-height: 1.4;
+  }
+
+  /* City chips for Section 3 */
+  .city-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .city-chip {
+    background: var(--surface);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: var(--text);
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .city-chips.large .city-chip {
+    font-size: 34px;
+    padding: 14px 28px;
+    border-color: var(--accent);
+  }
+
+  /* Bottom controls */
+  .bottombar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 24px;
+    background: rgba(15, 23, 42, 0.92);
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .btn-nav {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-nav:hover:not(:disabled) { background: var(--surface-2); border-color: var(--accent); }
+  .btn-nav:disabled { opacity: 0.35; cursor: not-allowed; }
+  .shortcuts { font-size: 16px; color: var(--muted); }
+  kbd {
+    background: var(--surface-2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: monospace;
+    color: var(--text);
+  }
+
+  @media (max-width: 800px) {
+    .cards-4 { grid-template-columns: 1fr; }
+    .shortcuts { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="nav-pills">
+      <button class="pill" data-jump="0">Accueil</button>
+      <button class="pill" data-jump="1">1. Tradle</button>
+      <button class="pill" data-jump="9">2. Vrai ou Faux</button>
+      <button class="pill" data-jump="20">3. Monuments</button>
+      <button class="pill" data-jump="26">4. Cinéma</button>
+    </div>
+    <div class="top-right">
+      <span id="slideCounter">1 / 27</span>
+      <a class="btn-icon" href="calculateur_animateur.html" target="_blank" title="Ouvrir le calculateur Tradle dans un autre onglet">🧭 Calculateur Tradle</a>
+      <button class="btn-icon" id="fsBtn">⛶ Plein écran</button>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <main class="stage" id="stage"></main>
+
+  <div class="bottombar">
+    <button class="btn-nav" id="prevBtn">← Précédent</button>
+    <div class="shortcuts">
+      <kbd>←</kbd> <kbd>→</kbd> naviguer &nbsp;•&nbsp; <kbd>R</kbd> révéler la réponse &nbsp;•&nbsp; <kbd>F</kbd> plein écran
+    </div>
+    <button class="btn-nav" id="nextBtn">Suivant →</button>
+  </div>
+</div>
+
+<script>
+const CITIES_LIST = ["Mexico", "Prague", "Singapour", "Tokyo", "Vienne"];
+
+const SLIDES = [
+  // 0 : Accueil
+  {
+    section: 0,
+    type: "cover",
+    tag: "Soirée Quiz",
+    title: "Grand Quiz Culture & Géographie",
+    cards: [
+      { jump: 1, num: "Manche 1", title: "🌍 Tradle", desc: "Devinez 5 pays grâce à leurs exportations (+ 2 exemples)." },
+      { jump: 9, num: "Manche 2", title: "⚖️ Vrai ou Faux", desc: "10 affirmations : 5 idées reçues et 5 faits insolites vrais." },
+      { jump: 20, num: "Manche 3", title: "🏛️ Monuments", desc: "Associez 5 bâtiments peu évidents à leur grande ville." },
+      { jump: 26, num: "Manche 4", title: "🎬 Cinéma", desc: "5 questions QCM pointues pour les cinéphiles." }
+    ]
+  },
+
+  // 1 : Intro Tradle
+  {
+    section: 1,
+    type: "intro",
+    tag: "Manche 1 — Tradle",
+    title: "Devinez le pays par ses exportations"
+  },
+
+  // 2-3 : Exemples Tradle
+  {
+    section: 1,
+    type: "tradle_example",
+    title: "Exemple 1 — France 🇫🇷",
+    img: "images/exemple_1_france.png",
+    note: "Avions (Airbus), médicaments, parfums, voitures, vins et maroquinerie : un profil industriel et luxe très diversifié."
+  },
+  {
+    section: 1,
+    type: "tradle_example",
+    title: "Exemple 2 — Canada 🇨🇦",
+    img: "images/exemple_2_canada.png",
+    note: "Pétrole brut (20,5 %), voitures, or, gaz, aluminium, bois scié, blé et colza : un géant des ressources naturelles et de l'industrie."
+  },
+
+  // 4-8 : 5 Pays Mystères
+  {
+    section: 1,
+    type: "tradle",
+    title: "Pays Mystère #1",
+    img: "images/pays_1.png",
+    verdict: "🇯🇵 JAPON",
+    detail: "739 Md$ d'exportations — Voitures (15,4 %), machines à semi-conducteurs, circuits intégrés, navires et motos."
+  },
+  {
+    section: 1,
+    type: "tradle",
+    title: "Pays Mystère #2",
+    img: "images/pays_2.png",
+    verdict: "🇧🇷 BRÉSIL",
+    detail: "354 Md$ d'exportations — Soja (13,8 %), pétrole brut (12,8 %), minerai de fer (9,2 %), sucre, café, bœuf et avions (Embraer)."
+  },
+  {
+    section: 1,
+    type: "tradle",
+    title: "Pays Mystère #3",
+    img: "images/pays_3.png",
+    verdict: "🇨🇮 CÔTE D'IVOIRE",
+    detail: "25,6 Md$ d'exportations — 1er exportateur mondial de cacao (fèves, pâte et beurre > 31 %), or (22,8 %), caoutchouc et noix de cajou."
+  },
+  {
+    section: 1,
+    type: "tradle",
+    title: "Pays Mystère #4",
+    img: "images/pays_4.png",
+    verdict: "🇳🇿 NOUVELLE-ZÉLANDE",
+    detail: "45,0 Md$ d'exportations — Lait en poudre et beurre (> 20 %), viande ovine et bovine, bois brut, kiwis (4,8 %) et vin."
+  },
+  {
+    section: 1,
+    type: "tradle",
+    title: "Pays Mystère #5",
+    img: "images/pays_5.png",
+    verdict: "🇨🇭 SUISSE",
+    detail: "405 Md$ d'exportations — Le piège : l'or (27,6 %) fait penser à l'Afrique, mais vaccins/médicaments (24 %) + montres (6,6 %) signent la Suisse !"
+  },
+
+  // 9 : Intro Vrai ou Faux
+  {
+    section: 2,
+    type: "intro",
+    tag: "Manche 2 — Vrai ou Faux",
+    title: "Démêlez le vrai des idées reçues"
+  },
+
+  // 10-19 : 10 Vrai ou Faux
+  {
+    section: 2, type: "vf", num: 1,
+    statement: "Ajouter de l'huile dans l'eau de cuisson des pâtes empêche les pâtes de coller entre elles.",
+    isTrue: false,
+    detail: "L'huile est hydrophobe et flotte à la surface : elle limite la mousse et les débordements, mais n'empêche pas les pâtes immergées de coller."
+  },
+  {
+    section: 2, type: "vf", num: 2,
+    statement: "L'université d'Oxford est plus ancienne que l'Empire aztèque.",
+    isTrue: true,
+    detail: "Les premiers enseignements à Oxford datent d'environ 1096, tandis que Tenochtitlan n'a été fondée qu'en 1325 (et l'Empire aztèque structuré en 1428)."
+  },
+  {
+    section: 2, type: "vf", num: 3,
+    statement: "Les chauves-souris sont aveugles et ne s'orientent que grâce à leur sonar (écholocalisation).",
+    isTrue: false,
+    detail: "Toutes les chauves-souris possèdent des yeux fonctionnels et voient très bien, notamment dans la pénombre. Certaines espèces frugivores n'utilisent même pas le sonar."
+  },
+  {
+    section: 2, type: "vf", num: 4,
+    statement: "La France partage sa plus longue frontière terrestre avec le Brésil.",
+    isTrue: true,
+    detail: "Grâce à la Guyane française, la frontière franco-brésilienne mesure environ 730 km, devant l'Espagne (~623 km) et la Belgique (~620 km)."
+  },
+  {
+    section: 2, type: "vf", num: 5,
+    statement: "Lorsqu'on cuisine un plat mijoté avec du vin ou un alcool (comme un bœuf bourguignon), tout l'alcool s'évapore complètement à la cuisson.",
+    isTrue: false,
+    detail: "Une part significative d'alcool subsiste souvent après cuisson : entre 10 % et 40 % après 1 à 2 heures de mijotage selon la préparation."
+  },
+  {
+    section: 2, type: "vf", num: 6,
+    statement: "Sur la planète Vénus, une journée dure plus longtemps qu'une année.",
+    isTrue: true,
+    detail: "Vénus met 243 jours terrestres pour tourner sur elle-même, contre 225 jours terrestres pour faire le tour du Soleil."
+  },
+  {
+    section: 2, type: "vf", num: 7,
+    statement: "Les Vikings portaient des casques à cornes au combat.",
+    isTrue: false,
+    detail: "Aucun casque viking à cornes n'a jamais été retrouvé : ce cliché vient des costumes de l'opéra L'Anneau du Nibelung de Richard Wagner (1876)."
+  },
+  {
+    section: 2, type: "vf", num: 8,
+    statement: "En botanique, la banane est une baie, alors que la fraise n'en est pas une.",
+    isTrue: true,
+    detail: "La banane est bien une baie au sens botanique ; la fraise est un « faux-fruit » dont les véritables fruits sont les petits grains jaunes (akènes) à sa surface."
+  },
+  {
+    section: 2, type: "vf", num: 9,
+    statement: "Le sang qui circule dans nos veines (appauvri en oxygène) est bleu tant qu'il n'est pas en contact avec l'air.",
+    isTrue: false,
+    detail: "Le sang humain est toujours rouge (plus foncé dans les veines). Nos veines paraissent bleues uniquement à cause de la filtration de la lumière par la peau."
+  },
+  {
+    section: 2, type: "vf", num: 10,
+    statement: "La tour Eiffel grandit de plusieurs centimètres en été par rapport à l'hiver.",
+    isTrue: true,
+    detail: "Sous l'effet de la dilatation thermique du fer puddlé, sa hauteur peut augmenter jusqu'à environ 15 cm lors des fortes chaleurs estivales."
+  },
+
+  // 20 : Intro Monuments
+  {
+    section: 3,
+    type: "intro",
+    tag: "Manche 3 — Monuments",
+    title: "Associez chaque bâtiment à sa ville !"
+  },
+
+  // 21-25 : 5 Monuments
+  {
+    section: 3, type: "monument", num: 1,
+    img: "monuments/monument_1.jpg",
+    verdict: "🇦🇹 VIENNE — Hundertwasserhaus",
+    detail: "Conçu par l'artiste Friedensreich Hundertwasser (1985) : façade colorée sans lignes droites et arbres sur les balcons, loin du cliché classique de Vienne !"
+  },
+  {
+    section: 3, type: "monument", num: 2,
+    img: "monuments/monument_2.jpg",
+    verdict: "🇲🇽 MEXICO — Museo Soumaya",
+    detail: "Inauguré en 2011 et recouvert de 16 000 hexagones d'aluminium brillant (architecte Fernando Romero), il abrite plus de 66 000 œuvres d'art."
+  },
+  {
+    section: 3, type: "monument", num: 3,
+    img: "monuments/monument_3.jpg",
+    verdict: "🇸🇬 SINGAPOUR — The Interlace",
+    detail: "31 immeubles empilés en diagonale façon « Jenga géant » (2013), élu World Building of the Year en 2015."
+  },
+  {
+    section: 3, type: "monument", num: 4,
+    img: "monuments/monument_4.jpg",
+    verdict: "🇨🇿 PRAGUE — La Maison dansante",
+    detail: "Signée Frank Gehry et Vlado Milunić (1996), surnommée « Fred et Ginger », un contraste saisissant avec le centre historique baroque de Prague."
+  },
+  {
+    section: 3, type: "monument", num: 5,
+    img: "monuments/monument_5.jpg",
+    verdict: "🇯🇵 TOKYO — Mode Gakuen Cocoon Tower",
+    detail: "Gratte-ciel de 204 m en forme de cocon dans le quartier de Shinjuku (2008), abritant trois écoles de mode, informatique et médecine."
+  },
+
+  // 26 : Intro Cinéma
+  {
+    section: 4,
+    type: "intro",
+    tag: "Manche 4 — Cinéma",
+    title: "5 questions cinéma 🎬"
+  },
+
+  // 27-31 : 5 QCM Cinéma
+  {
+    section: 4, type: "qcm", num: 1,
+    question: "Il y a un élément visuel présent dans la quasi-totalité de la filmographie de Ridley Scott. Lequel ?",
+    options: [
+      "Un envol de colombes au ralenti",
+      "Un lent travelling avant sur le visage d'un personnage qui regarde hors-champ avec un mélange d'émerveillement et de stupeur, souvent éclairé par la lumière de ce qu'il observe",
+      "Des pales tournantes",
+      "Un air chargé de particules",
+      "Un personnage tête baissée qui fixe la caméra par en dessous"
+    ],
+    correctIndex: 3
+  },
+  {
+    section: 4, type: "qcm", num: 2,
+    question: "Qui a inventé la technique du jump cut (couper un morceau au milieu d'un même plan continu, créant un saut brutal dans le temps pour dynamiser le rythme) ?",
+    options: [
+      "Alfred Hitchcock",
+      "Les Wachowski",
+      "Jean-Luc Godard",
+      "Orson Welles",
+      "Steven Spielberg"
+    ],
+    correctIndex: 2
+  },
+  {
+    section: 4, type: "qcm", num: 3,
+    question: "Quelle actrice a vu sa toute première scène au cinéma coupée au montage (Vampire Academy), a incarné une mutante russe dans Les Nouveaux Mutants, et fait une apparition surprise non créditée dans Dune, deuxième partie ?",
+    options: [
+      "Sydney Sweeney",
+      "Anya Taylor-Joy",
+      "Florence Pugh",
+      "Margot Robbie",
+      "Jenna Ortega"
+    ],
+    correctIndex: 1
+  },
+  {
+    section: 4, type: "qcm", num: 4,
+    question: "Dans quelle série culte le compositeur, atteint de synesthésie (il associe naturellement des couleurs aux sons), a-t-il volontairement banni le piano pendant cinq saisons entières avant de l'introduire pour la toute première fois dans le final de la saison 6 afin de créer un sentiment d'anomalie ?",
+    options: [
+      "Lost (Michael Giacchino)",
+      "Game of Thrones (Ramin Djawadi)",
+      "The Crown (Hans Zimmer / Martin Phipps)",
+      "Vikings (Trevor Morris)",
+      "Better Call Saul (Dave Porter)"
+    ],
+    correctIndex: 1
+  },
+  {
+    section: 4, type: "qcm", num: 5,
+    question: "Quel lien inattendu unit le groupe Toto au cinéma hollywoodien à travers son chanteur Joseph Williams ?",
+    options: [
+      "Il est le fils du compositeur John Williams et la voix chantée de Simba adulte dans Le Roi Lion (1994)",
+      "Il a coécrit le tube Take My Breath Away pour la bande originale de Top Gun (1986)",
+      "Il a tenu le rôle du guitariste du bal de promo dans Retour vers le futur (1985)",
+      "Il est le frère du réalisateur Steven Spielberg et a supervisé le mixage sonore d'E.T. (1982)",
+      "Il a remporté l'Oscar de la meilleure chanson originale pour Flashdance (1983)"
+    ],
+    correctIndex: 0
+  },
+
+  // 32 : Fin
+  {
+    section: 4,
+    type: "end",
+    tag: "Fin du Quiz",
+    title: "Bravo à toutes et à tous ! 🎉"
+  }
+];
+
+let idx = 0;
+let revealed = false;
+
+const stage = document.getElementById("stage");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const slideCounter = document.getElementById("slideCounter");
+const progressFill = document.getElementById("progressFill");
+const fsBtn = document.getElementById("fsBtn");
+const pills = document.querySelectorAll(".pill");
+
+function render() {
+  const s = SLIDES[idx];
+  slideCounter.textContent = `${idx + 1} / ${SLIDES.length}`;
+  progressFill.style.width = `${((idx + 1) / SLIDES.length) * 100}%`;
+  prevBtn.disabled = idx === 0;
+  nextBtn.disabled = idx === SLIDES.length - 1;
+
+  pills.forEach(p => {
+    const j = parseInt(p.dataset.jump, 10);
+    const active =
+      (j === 0 && s.section === 0) ||
+      (j === 1 && s.section === 1) ||
+      (j === 9 && s.section === 2) ||
+      (j === 20 && s.section === 3) ||
+      (j === 26 && s.section === 4);
+    p.classList.toggle("active", active);
+  });
+
+  const isTradleSlide = s.type === "tradle" || s.type === "tradle_example";
+  stage.classList.toggle("fullscreen-media", isTradleSlide);
+
+  let html = "";
+
+  if (s.type === "cover") {
+    html = `
+      <div class="slide">
+        <span class="tag">${s.tag}</span>
+        <h1 class="hero-title">${s.title}</h1>
+        <div class="cards-4">
+          ${s.cards.map(c => `
+            <div class="menu-card" onclick="goTo(${c.jump})">
+              <div class="num">${c.num}</div>
+              <h3>${c.title}</h3>
+              <p>${c.desc}</p>
+            </div>
+          `).join("")}
+        </div>
+      </div>`;
+  } else if (s.type === "intro" || s.type === "end") {
+    html = `
+      <div class="slide">
+        <span class="tag">${s.tag}</span>
+        <h1 class="hero-title">${s.title}</h1>
+        ${s.sub ? `<p class="hero-sub">${s.sub}</p>` : ""}
+      </div>`;
+  } else if (s.type === "tradle_example") {
+    html = `
+      <div class="slide tradle-full">
+        <img src="${s.img}" alt="${s.title}" />
+      </div>`;
+  } else if (s.type === "tradle") {
+    html = `
+      <div class="slide tradle-full">
+        <img src="${s.img}" alt="${s.title}" />
+        ${revealed
+          ? `<div class="tradle-overlay">
+               <div class="answer-verdict">${s.verdict}</div>
+               <div class="answer-detail">${s.detail}</div>
+             </div>`
+          : ""}
+      </div>`;
+  } else if (s.type === "vf") {
+    html = `
+      <div class="slide">
+        <div class="vf-card">
+          <span class="tag">Manche 2 — Question ${s.num} / 10</span>
+          <div class="vf-statement">« ${s.statement} »</div>
+          <div class="vf-badges">
+            <span class="vf-choice">✅ VRAI</span>
+            <span class="vf-choice">❌ FAUX</span>
+          </div>
+          <div class="reveal-area" style="margin-top:26px;">
+            ${revealed
+              ? `<div class="answer-banner ${s.isTrue ? "" : "false-ans"}">
+                   <div class="answer-verdict">${s.isTrue ? "✅ VRAI" : "❌ FAUX"}</div>
+                   <div class="answer-detail">${s.detail}</div>
+                 </div>`
+              : `<button class="btn-reveal" onclick="revealAnswer()">👁️ Révéler la réponse (R)</button>`}
+          </div>
+        </div>
+      </div>`;
+  } else if (s.type === "qcm") {
+    const letters = ["A", "B", "C", "D", "E"];
+    html = `
+      <div class="slide">
+        <div class="qcm-card">
+          <span class="tag" style="margin-bottom:8px;">Manche 4 — Cinéma • Question ${s.num} / 5</span>
+          <div class="qcm-question">${s.question}</div>
+          <div class="qcm-options">
+            ${s.options.map((opt, i) => {
+              const cls = revealed
+                ? (i === s.correctIndex ? "qcm-option correct" : "qcm-option dimmed")
+                : "qcm-option";
+              const badge = revealed && i === s.correctIndex ? "✓" : letters[i];
+              return `
+                <div class="${cls}">
+                  <span class="qcm-letter">${badge}</span>
+                  <span>${opt}</span>
+                </div>`;
+            }).join("")}
+          </div>
+          <div class="reveal-area" style="margin-top:20px;min-height:54px;">
+            ${revealed
+              ? ""
+              : `<button class="btn-reveal" onclick="revealAnswer()">👁️ Révéler la réponse (R)</button>`}
+          </div>
+        </div>
+      </div>`;
+  } else if (s.type === "monument") {
+    html = `
+      <div class="slide media-layout">
+        <div class="media-header">
+          <div class="media-title">🏛️ Monument #${s.num} / 5</div>
+          <div class="city-chips" style="margin:0;">
+            ${CITIES_LIST.map(c => `<span class="city-chip">${c}</span>`).join("")}
+          </div>
+        </div>
+        <div class="media-frame monument-frame"><img src="${s.img}" alt="Monument ${s.num}" /></div>
+        <div class="reveal-area">
+          ${revealed
+            ? `<div class="answer-banner">
+                 <div class="answer-verdict">${s.verdict}</div>
+                 <div class="answer-detail">${s.detail}</div>
+               </div>`
+            : `<button class="btn-reveal" onclick="revealAnswer()">👁️ Révéler la réponse (R)</button>`}
+        </div>
+      </div>`;
+  }
+
+  stage.innerHTML = html;
+}
+
+function goTo(newIdx) {
+  idx = Math.max(0, Math.min(SLIDES.length - 1, newIdx));
+  revealed = false;
+  render();
+}
+
+function revealAnswer() {
+  const s = SLIDES[idx];
+  if (s.type === "tradle" || s.type === "vf" || s.type === "monument" || s.type === "qcm") {
+    revealed = !revealed;
+    render();
+  }
+}
+
+prevBtn.onclick = () => goTo(idx - 1);
+nextBtn.onclick = () => goTo(idx + 1);
+pills.forEach(p => p.onclick = () => goTo(parseInt(p.dataset.jump, 10)));
+
+fsBtn.onclick = () => {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen();
+  } else {
+    document.exitFullscreen();
+  }
+};
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); goTo(idx + 1); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); goTo(idx - 1); }
+  else if (e.key.toLowerCase() === "r") { revealAnswer(); }
+  else if (e.key.toLowerCase() === "f") { fsBtn.click(); }
+});
+
+render();
+</script>
+</body>
+</html>

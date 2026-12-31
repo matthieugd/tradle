@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Grille du Juge (Corrigé) — Grand Quiz</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 12mm 14mm;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #0f172a;
+    font-size: 10pt;
+    line-height: 1.32;
+    background: #fff;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 8px;
+    margin-bottom: 11px;
+  }
+  .title {
+    font-size: 17.5pt;
+    font-weight: 900;
+    letter-spacing: -0.3px;
+  }
+  .subtitle {
+    font-size: 9pt;
+    color: #475569;
+    margin-top: 2px;
+  }
+  .judge-badge {
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 9pt;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    text-transform: uppercase;
+  }
+
+  .section {
+    border: 1.2px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 9px 12px 10px;
+    margin-bottom: 10px;
+  }
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 4px;
+  }
+  .sec-title {
+    font-size: 11.2pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .sec-max {
+    font-size: 8.8pt;
+    font-weight: 700;
+    color: #334155;
+    background: #f1f5f9;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .rule {
+    font-size: 8.4pt;
+    color: #334155;
+    margin-bottom: 6px;
+    background: #f8fafc;
+    padding: 4px 8px;
+    border-left: 3px solid #0f172a;
+    border-radius: 2px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.4pt;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 4.5px 7px;
+    text-align: left;
+  }
+  th {
+    background: #f1f5f9;
+    font-weight: 700;
+    font-size: 8.4pt;
+    text-transform: uppercase;
+    color: #334155;
+  }
+  td.center, th.center { text-align: center; }
+
+  .ans-true {
+    display: inline-block;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    font-weight: 800;
+    font-size: 8.5pt;
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+  .ans-false {
+    display: inline-block;
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+    font-weight: 800;
+    font-size: 8.5pt;
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+  .ans-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    background: #0f172a;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 8.8pt;
+    margin-right: 6px;
+  }
+  .muted {
+    color: #475569;
+    font-size: 8.4pt;
+  }
+
+  .vf-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+
+  .two-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .two-cols .section {
+    margin-bottom: 0;
+  }
+
+  .total-bar {
+    border: 2px solid #0f172a;
+    border-radius: 8px;
+    padding: 9px 16px;
+    background: #f8fafc;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 9.5pt;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <div class="title">GRAND QUIZ — GRILLE DU JUGE (CORRIGÉ)</div>
+      <div class="subtitle">Tradle • Vrai ou Faux • Monuments • Cinéma</div>
+    </div>
+    <div class="judge-badge">Confidentiel • Animateur</div>
+  </div>
+
+  <!-- MANCHE 1 : TRADLE -->
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-title">Manche 1 — Tradle (Exportations)</div>
+      <div class="sec-max">Max : 25 pts</div>
+    </div>
+    <div class="rule">
+      <strong>Barème (1<sup>er</sup> joueur qui trouve) :</strong>
+      1<sup>er</sup> essai = <strong>5 pts</strong> • 2<sup>e</sup> = <strong>4 pts</strong> • 3<sup>e</sup> = <strong>3 pts</strong> • 4<sup>e</sup> = <strong>2 pts</strong> • 5<sup>e</sup> et + = <strong>1 pt</strong>.
+      <em>(Exemples : France 636 Md$, Canada 570 Md$)</em>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 120px;">Image</th>
+          <th style="width: 155px;">Pays cible</th>
+          <th>Exports 2024 & indices clés</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Pays Mystère #1</strong></td>
+          <td><strong>🇯🇵 Japon</strong></td>
+          <td class="muted">739 Md$ — Voitures (15,4 %), semi-conducteurs, circuits intégrés, navires, motos</td>
+        </tr>
+        <tr>
+          <td><strong>Pays Mystère #2</strong></td>
+          <td><strong>🇧🇷 Brésil</strong></td>
+          <td class="muted">354 Md$ — Soja (13,8 %), pétrole brut (12,8 %), minerai de fer (9,2 %), sucre, café, bœuf</td>
+        </tr>
+        <tr>
+          <td><strong>Pays Mystère #3</strong></td>
+          <td><strong>🇨🇮 Côte d'Ivoire</strong></td>
+          <td class="muted">25,6 Md$ — 1<sup>er</sup> exportateur mondial de cacao (> 31 %), or (22,8 %), caoutchouc, cajou</td>
+        </tr>
+        <tr>
+          <td><strong>Pays Mystère #4</strong></td>
+          <td><strong>🇳🇿 Nouvelle-Zélande</strong></td>
+          <td class="muted">45,0 Md$ — Lait en poudre & beurre (> 20 %), viande ovine/bovine, bois brut, kiwis, vin</td>
+        </tr>
+        <tr>
+          <td><strong>Pays Mystère #5</strong></td>
+          <td><strong>🇨🇭 Suisse</strong></td>
+          <td class="muted">405 Md$ — Or (27,6 %), vaccins & médicaments (24 %), montres (6,6 %)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- MANCHE 2 : VRAI OU FAUX -->
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-title">Manche 2 — Vrai ou Faux</div>
+      <div class="sec-max">1 pt / bonne réponse • Max : 10 pts</div>
+    </div>
+    <div class="vf-grid">
+      <table>
+        <thead>
+          <tr><th style="width:32px;" class="center">Q°</th><th style="width:68px;" class="center">Verdict</th><th>Mémo rapide</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="center"><strong>1</strong></td><td class="center"><span class="ans-false">FAUX</span></td><td class="muted">Huile dans pâtes : flotte, n'empêche pas de coller</td></tr>
+          <tr><td class="center"><strong>2</strong></td><td class="center"><span class="ans-true">VRAI</span></td><td class="muted">Oxford (~1096) &gt; Empire aztèque (1325)</td></tr>
+          <tr><td class="center"><strong>3</strong></td><td class="center"><span class="ans-false">FAUX</span></td><td class="muted">Chauves-souris : yeux fonctionnels, voient bien</td></tr>
+          <tr><td class="center"><strong>4</strong></td><td class="center"><span class="ans-true">VRAI</span></td><td class="muted">Frontière France–Brésil (Guyane) : ~730 km</td></tr>
+          <tr><td class="center"><strong>5</strong></td><td class="center"><span class="ans-false">FAUX</span></td><td class="muted">Alcool à la cuisson : 10–40 % subsiste</td></tr>
+        </tbody>
+      </table>
+      <table>
+        <thead>
+          <tr><th style="width:32px;" class="center">Q°</th><th style="width:68px;" class="center">Verdict</th><th>Mémo rapide</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="center"><strong>6</strong></td><td class="center"><span class="ans-true">VRAI</span></td><td class="muted">Vénus : jour (243 j) &gt; année (225 j)</td></tr>
+          <tr><td class="center"><strong>7</strong></td><td class="center"><span class="ans-false">FAUX</span></td><td class="muted">Casques à cornes : mythe opéra Wagner (1876)</td></tr>
+          <tr><td class="center"><strong>8</strong></td><td class="center"><span class="ans-true">VRAI</span></td><td class="muted">Banane = baie ; fraise = faux-fruit (akènes)</td></tr>
+          <tr><td class="center"><strong>9</strong></td><td class="center"><span class="ans-false">FAUX</span></td><td class="muted">Sang veineux : toujours rouge (jamais bleu)</td></tr>
+          <tr><td class="center"><strong>10</strong></td><td class="center"><span class="ans-true">VRAI</span></td><td class="muted">Tour Eiffel : +15 cm l'été (dilatation du fer)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MANCHES 3 & 4 CÔTE À CÔTE -->
+  <div class="two-cols">
+    <!-- MANCHE 3 : MONUMENTS -->
+    <div class="section">
+      <div class="sec-head">
+        <div class="sec-title">Manche 3 — Monuments</div>
+        <div class="sec-max">Max : 5 pts</div>
+      </div>
+      <table>
+        <thead>
+          <tr><th style="width:48px;" class="center">Photo</th><th style="width:92px;">Ville</th><th>Bâtiment</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="center"><strong>#1</strong></td><td><strong>Vienne</strong> 🇦🇹</td><td class="muted">Hundertwasserhaus (1985)</td></tr>
+          <tr><td class="center"><strong>#2</strong></td><td><strong>Mexico</strong> 🇲🇽</td><td class="muted">Museo Soumaya (2011)</td></tr>
+          <tr><td class="center"><strong>#3</strong></td><td><strong>Singapour</strong> 🇸🇬</td><td class="muted">The Interlace (2013)</td></tr>
+          <tr><td class="center"><strong>#4</strong></td><td><strong>Prague</strong> 🇨🇿</td><td class="muted">Maison dansante (Gehry, 1996)</td></tr>
+          <tr><td class="center"><strong>#5</strong></td><td><strong>Tokyo</strong> 🇯🇵</td><td class="muted">Mode Gakuen Cocoon Tower</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- MANCHE 4 : CINÉMA -->
+    <div class="section">
+      <div class="sec-head">
+        <div class="sec-title">Manche 4 — Cinéma</div>
+        <div class="sec-max">Max : 5 pts</div>
+      </div>
+      <table>
+        <thead>
+          <tr><th style="width:36px;" class="center">Q°</th><th>Bonne réponse</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="center"><strong>1</strong></td><td><span class="ans-letter">D</span><strong>Un air chargé de particules</strong> <span class="muted">(Ridley Scott)</span></td></tr>
+          <tr><td class="center"><strong>2</strong></td><td><span class="ans-letter">C</span><strong>Jean-Luc Godard</strong> <span class="muted">(Jump cut)</span></td></tr>
+          <tr><td class="center"><strong>3</strong></td><td><span class="ans-letter">B</span><strong>Anya Taylor-Joy</strong> <span class="muted">(Dune 2 / Mutants)</span></td></tr>
+          <tr><td class="center"><strong>4</strong></td><td><span class="ans-letter">B</span><strong>Game of Thrones</strong> <span class="muted">(Ramin Djawadi)</span></td></tr>
+          <tr><td class="center"><strong>5</strong></td><td><span class="ans-letter">A</span><strong>Fils de John Williams &amp; Simba</strong> <span class="muted">(Toto)</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- RÉCAP TOTAL -->
+  <div class="total-bar">
+    <span>Récapitulatif des points : M1 (25) + M2 (10) + M3 (5) + M4 (5)</span>
+    <span style="font-size:12pt;">TOTAL MAX : 45 PTS</span>
+  </div>
+
+</body>
+</html>

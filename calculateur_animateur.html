@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tradle Quiz — Calculateur Animateur</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --green: #16a34a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 28px 16px 60px;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.4px; }
+  .subtitle { font-size: 13.5px; color: var(--muted); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    margin-bottom: 18px;
+  }
+  .rounds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .round-btn {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .round-btn:hover { background: #eef2ff; border-color: #c7d2fe; }
+  .round-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+  .target-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .secret-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f1f5f9;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .btn-small {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-small:hover { background: #f8fafc; }
+  .input-row {
+    display: flex;
+    gap: 10px;
+    position: relative;
+  }
+  .autocomplete-wrap {
+    flex: 1;
+    position: relative;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 15px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+  }
+  input[type="text"]:focus { border-color: var(--accent); }
+  .suggestions {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    max-height: 240px;
+    overflow-y: auto;
+    z-index: 20;
+    display: none;
+  }
+  .suggestion-item {
+    padding: 9px 14px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .suggestion-item:hover, .suggestion-item.selected { background: #eff6ff; color: var(--accent); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0 20px;
+    border-radius: 9px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .guesses-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .guess-row {
+    display: grid;
+    grid-template-columns: 1.6fr 0.9fr 0.8fr 0.7fr 1.1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 14.5px;
+  }
+  .guess-row.win {
+    background: #f0fdf4;
+    border-color: #86efac;
+  }
+  .guess-country { font-weight: 700; }
+  .guess-dist { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+  .guess-dir { text-align: center; font-weight: 700; }
+  .guess-prox { font-variant-numeric: tabular-nums; font-weight: 800; text-align: right; color: var(--accent); }
+  .guess-row.win .guess-prox { color: var(--green); }
+  .guess-squares { font-size: 15px; letter-spacing: 1px; text-align: center; }
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    padding: 24px 0;
+  }
+  .copy-toast {
+    font-size: 12px;
+    color: var(--green);
+    font-weight: 600;
+    margin-left: 8px;
+  }
+  @media (max-width: 680px) {
+    .guess-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>🌍 Tradle Quiz — Calculateur Animateur</h1>
+      <div class="subtitle">Distance (km), direction et proximité (%) entre chaque proposition et le pays cible</div>
+    </div>
+    <button class="btn-small" id="resetBtn">Réinitialiser les essais</button>
+  </header>
+
+  <div class="card">
+    <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--muted);">
+      Manche active
+    </div>
+    <div class="rounds" id="roundsBar"></div>
+    <div class="target-bar">
+      <div>
+        Pays cible :
+        <span class="secret-pill" id="targetDisplay">••••••••</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn-small" id="toggleRevealBtn">👁️ Afficher la réponse</button>
+        <a class="btn-small" id="openImageLink" href="images/pays_1.png" target="_blank" style="text-decoration:none;">🖼️ Ouvrir l'image</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="input-row">
+      <div class="autocomplete-wrap">
+        <input type="text" id="countryInput" placeholder="Tapez un pays proposé (ex : Allemagne, Brésil, Maroc...)" autocomplete="off" />
+        <div class="suggestions" id="suggestionsBox"></div>
+      </div>
+      <button class="btn-primary" id="submitBtn">Tester</button>
+    </div>
+
+    <div class="guesses-list" id="guessesList">
+      <div class="empty-state">Aucune proposition pour cette manche.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Coordonnées (centroïdes approximatifs lat, lon) des pays du monde
+const COUNTRIES = [
+  { fr: "Afghanistan", en: "Afghanistan", lat: 33.94, lon: 67.71 },
+  { fr: "Afrique du Sud", en: "South Africa", lat: -30.56, lon: 22.94 },
+  { fr: "Albanie", en: "Albania", lat: 41.15, lon: 20.17 },
+  { fr: "Algérie", en: "Algeria", lat: 28.03, lon: 1.66 },
+  { fr: "Allemagne", en: "Germany", lat: 51.17, lon: 10.45 },
+  { fr: "Andorre", en: "Andorra", lat: 42.55, lon: 1.60 },
+  { fr: "Angola", en: "Angola", lat: -11.20, lon: 17.87 },
+  { fr: "Arabie saoudite", en: "Saudi Arabia", lat: 23.89, lon: 45.08 },
+  { fr: "Argentine", en: "Argentina", lat: -38.42, lon: -63.62 },
+  { fr: "Arménie", en: "Armenia", lat: 40.07, lon: 45.04 },
+  { fr: "Australie", en: "Australia", lat: -25.27, lon: 133.78 },
+  { fr: "Autriche", en: "Austria", lat: 47.52, lon: 14.55 },
+  { fr: "Azerbaïdjan", en: "Azerbaijan", lat: 40.14, lon: 47.58 },
+  { fr: "Bahamas", en: "Bahamas", lat: 25.03, lon: -77.40 },
+  { fr: "Bahreïn", en: "Bahrain", lat: 25.93, lon: 50.64 },
+  { fr: "Bangladesh", en: "Bangladesh", lat: 23.68, lon: 90.36 },
+  { fr: "Barbade", en: "Barbados", lat: 13.19, lon: -59.54 },
+  { fr: "Belgique", en: "Belgium", lat: 50.50, lon: 4.47 },
+  { fr: "Belize", en: "Belize", lat: 17.19, lon: -88.50 },
+  { fr: "Bénin", en: "Benin", lat: 9.31, lon: 2.32 },
+  { fr: "Bhoutan", en: "Bhutan", lat: 27.51, lon: 90.43 },
+  { fr: "Biélorussie", en: "Belarus", lat: 53.71, lon: 27.95 },
+  { fr: "Birmanie (Myanmar)", en: "Myanmar", lat: 21.91, lon: 95.96 },
+  { fr: "Bolivie", en: "Bolivia", lat: -16.29, lon: -63.59 },
+  { fr: "Bosnie-Herzégovine", en: "Bosnia and Herzegovina", lat: 43.92, lon: 17.68 },
+  { fr: "Botswana", en: "Botswana", lat: -22.33, lon: 24.68 },
+  { fr: "Brésil", en: "Brazil", lat: -14.24, lon: -51.93 },
+  { fr: "Brunei", en: "Brunei", lat: 4.54, lon: 114.73 },
+  { fr: "Bulgarie", en: "Bulgaria", lat: 42.73, lon: 25.49 },
+  { fr: "Burkina Faso", en: "Burkina Faso", lat: 12.24, lon: -1.56 },
+  { fr: "Burundi", en: "Burundi", lat: -3.37, lon: 29.92 },
+  { fr: "Cambodge", en: "Cambodia", lat: 12.57, lon: 104.99 },
+  { fr: "Cameroun", en: "Cameroon", lat: 7.37, lon: 12.35 },
+  { fr: "Canada", en: "Canada", lat: 56.13, lon: -106.35 },
+  { fr: "Cap-Vert", en: "Cape Verde", lat: 16.00, lon: -24.01 },
+  { fr: "Chili", en: "Chile", lat: -35.68, lon: -71.54 },
+  { fr: "Chine", en: "China", lat: 35.86, lon: 104.20 },
+  { fr: "Chypre", en: "Cyprus", lat: 35.13, lon: 33.43 },
+  { fr: "Colombie", en: "Colombia", lat: 4.57, lon: -74.30 },
+  { fr: "Comores", en: "Comoros", lat: -11.88, lon: 43.87 },
+  { fr: "Congo (Brazzaville)", en: "Republic of the Congo", lat: -0.23, lon: 15.83 },
+  { fr: "Congo (RDC)", en: "Democratic Republic of the Congo", lat: -4.04, lon: 21.76 },
+  { fr: "Corée du Nord", en: "North Korea", lat: 40.34, lon: 127.51 },
+  { fr: "Corée du Sud", en: "South Korea", lat: 35.91, lon: 127.77 },
+  { fr: "Costa Rica", en: "Costa Rica", lat: 9.75, lon: -83.75 },
+  { fr: "Côte d'Ivoire", en: "Ivory Coast", lat: 7.54, lon: -5.55 },
+  { fr: "Croatie", en: "Croatia", lat: 45.10, lon: 15.20 },
+  { fr: "Cuba", en: "Cuba", lat: 21.52, lon: -77.78 },
+  { fr: "Danemark", en: "Denmark", lat: 56.26, lon: 9.50 },
+  { fr: "Djibouti", en: "Djibouti", lat: 11.83, lon: 42.59 },
+  { fr: "Égypte", en: "Egypt", lat: 26.82, lon: 30.80 },
+  { fr: "Émirats arabes unis", en: "United Arab Emirates", lat: 23.42, lon: 53.85 },
+  { fr: "Équateur", en: "Ecuador", lat: -1.83, lon: -78.18 },
+  { fr: "Érythrée", en: "Eritrea", lat: 15.18, lon: 39.78 },
+  { fr: "Espagne", en: "Spain", lat: 40.46, lon: -3.75 },
+  { fr: "Estonie", en: "Estonia", lat: 58.60, lon: 25.01 },
+  { fr: "Eswatini", en: "Eswatini", lat: -26.52, lon: 31.47 },
+  { fr: "États-Unis", en: "United States", lat: 37.09, lon: -95.71 },
+  { fr: "Éthiopie", en: "Ethiopia", lat: 9.15, lon: 40.49 },
+  { fr: "Fidji", en: "Fiji", lat: -16.58, lon: 179.41 },
+  { fr: "Finlande", en: "Finland", lat: 61.92, lon: 25.75 },
+  { fr: "France", en: "France", lat: 46.23, lon: 2.21 },
+  { fr: "Gabon", en: "Gabon", lat: -0.80, lon: 11.61 },
+  { fr: "Gambie", en: "Gambia", lat: 13.44, lon: -15.31 },
+  { fr: "Géorgie", en: "Georgia", lat: 42.32, lon: 43.36 },
+  { fr: "Ghana", en: "Ghana", lat: 7.95, lon: -1.02 },
+  { fr: "Grèce", en: "Greece", lat: 39.07, lon: 21.82 },
+  { fr: "Guatemala", en: "Guatemala", lat: 15.78, lon: -90.23 },
+  { fr: "Guinée", en: "Guinea", lat: 9.95, lon: -9.70 },
+  { fr: "Guinée équatoriale", en: "Equatorial Guinea", lat: 1.65, lon: 10.27 },
+  { fr: "Guinée-Bissau", en: "Guinea-Bissau", lat: 11.80, lon: -15.18 },
+  { fr: "Guyana", en: "Guyana", lat: 4.86, lon: -58.93 },
+  { fr: "Haïti", en: "Haiti", lat: 18.97, lon: -72.29 },
+  { fr: "Honduras", en: "Honduras", lat: 15.20, lon: -86.24 },
+  { fr: "Hongrie", en: "Hungary", lat: 47.16, lon: 19.50 },
+  { fr: "Inde", en: "India", lat: 20.59, lon: 78.96 },
+  { fr: "Indonésie", en: "Indonesia", lat: -0.79, lon: 113.92 },
+  { fr: "Irak", en: "Iraq", lat: 33.22, lon: 43.68 },
+  { fr: "Iran", en: "Iran", lat: 32.43, lon: 53.69 },
+  { fr: "Irlande", en: "Ireland", lat: 53.41, lon: -8.24 },
+  { fr: "Islande", en: "Iceland", lat: 64.96, lon: -19.02 },
+  { fr: "Israël", en: "Israel", lat: 31.05, lon: 34.85 },
+  { fr: "Italie", en: "Italy", lat: 41.87, lon: 12.57 },
+  { fr: "Jamaïque", en: "Jamaica", lat: 18.11, lon: -77.30 },
+  { fr: "Japon", en: "Japan", lat: 36.20, lon: 138.25 },
+  { fr: "Jordanie", en: "Jordan", lat: 30.59, lon: 36.24 },
+  { fr: "Kazakhstan", en: "Kazakhstan", lat: 48.02, lon: 66.92 },
+  { fr: "Kenya", en: "Kenya", lat: -0.02, lon: 37.91 },
+  { fr: "Kirghizistan", en: "Kyrgyzstan", lat: 41.20, lon: 74.77 },
+  { fr: "Koweït", en: "Kuwait", lat: 29.31, lon: 47.48 },
+  { fr: "Laos", en: "Laos", lat: 19.86, lon: 102.50 },
+  { fr: "Lesotho", en: "Lesotho", lat: -29.61, lon: 28.23 },
+  { fr: "Lettonie", en: "Latvia", lat: 56.88, lon: 24.60 },
+  { fr: "Liban", en: "Lebanon", lat: 33.85, lon: 35.86 },
+  { fr: "Liberia", en: "Liberia", lat: 6.43, lon: -9.43 },
+  { fr: "Libye", en: "Libya", lat: 26.34, lon: 17.23 },
+  { fr: "Liechtenstein", en: "Liechtenstein", lat: 47.17, lon: 9.56 },
+  { fr: "Lituanie", en: "Lithuania", lat: 55.17, lon: 23.88 },
+  { fr: "Luxembourg", en: "Luxembourg", lat: 49.82, lon: 6.13 },
+  { fr: "Macédoine du Nord", en: "North Macedonia", lat: 41.61, lon: 21.75 },
+  { fr: "Madagascar", en: "Madagascar", lat: -18.77, lon: 46.87 },
+  { fr: "Malaisie", en: "Malaysia", lat: 4.21, lon: 101.98 },
+  { fr: "Malawi", en: "Malawi", lat: -13.25, lon: 34.30 },
+  { fr: "Maldives", en: "Maldives", lat: 3.20, lon: 73.22 },
+  { fr: "Mali", en: "Mali", lat: 17.57, lon: -4.00 },
+  { fr: "Malte", en: "Malta", lat: 35.94, lon: 14.38 },
+  { fr: "Maroc", en: "Morocco", lat: 31.79, lon: -7.09 },
+  { fr: "Maurice", en: "Mauritius", lat: -20.35, lon: 57.55 },
+  { fr: "Mauritanie", en: "Mauritania", lat: 21.01, lon: -10.94 },
+  { fr: "Mexique", en: "Mexico", lat: 23.63, lon: -102.55 },
+  { fr: "Moldavie", en: "Moldova", lat: 47.41, lon: 28.37 },
+  { fr: "Monaco", en: "Monaco", lat: 43.75, lon: 7.41 },
+  { fr: "Mongolie", en: "Mongolia", lat: 46.86, lon: 103.85 },
+  { fr: "Monténégro", en: "Montenegro", lat: 42.71, lon: 19.37 },
+  { fr: "Mozambique", en: "Mozambique", lat: -18.67, lon: 35.53 },
+  { fr: "Namibie", en: "Namibia", lat: -22.96, lon: 18.49 },
+  { fr: "Népal", en: "Nepal", lat: 28.39, lon: 84.12 },
+  { fr: "Nicaragua", en: "Nicaragua", lat: 12.87, lon: -85.21 },
+  { fr: "Niger", en: "Niger", lat: 17.61, lon: 8.08 },
+  { fr: "Nigeria", en: "Nigeria", lat: 9.08, lon: 8.68 },
+  { fr: "Norvège", en: "Norway", lat: 60.47, lon: 8.47 },
+  { fr: "Nouvelle-Zélande", en: "New Zealand", lat: -40.90, lon: 174.89 },
+  { fr: "Oman", en: "Oman", lat: 21.51, lon: 55.92 },
+  { fr: "Ouganda", en: "Uganda", lat: 1.37, lon: 32.29 },
+  { fr: "Ouzbékistan", en: "Uzbekistan", lat: 41.38, lon: 64.59 },
+  { fr: "Pakistan", en: "Pakistan", lat: 30.38, lon: 69.35 },
+  { fr: "Palestine", en: "Palestine", lat: 31.95, lon: 35.23 },
+  { fr: "Panama", en: "Panama", lat: 8.54, lon: -80.78 },
+  { fr: "Papouasie-Nouvelle-Guinée", en: "Papua New Guinea", lat: -6.31, lon: 143.96 },
+  { fr: "Paraguay", en: "Paraguay", lat: -23.44, lon: -58.44 },
+  { fr: "Pays-Bas", en: "Netherlands", lat: 52.13, lon: 5.29 },
+  { fr: "Pérou", en: "Peru", lat: -9.19, lon: -75.02 },
+  { fr: "Philippines", en: "Philippines", lat: 12.88, lon: 121.77 },
+  { fr: "Pologne", en: "Poland", lat: 51.92, lon: 19.15 },
+  { fr: "Portugal", en: "Portugal", lat: 39.40, lon: -8.22 },
+  { fr: "Qatar", en: "Qatar", lat: 25.35, lon: 51.18 },
+  { fr: "République centrafricaine", en: "Central African Republic", lat: 6.61, lon: 20.94 },
+  { fr: "République dominicaine", en: "Dominican Republic", lat: 18.74, lon: -70.16 },
+  { fr: "République tchèque", en: "Czech Republic", lat: 49.82, lon: 15.47 },
+  { fr: "Roumanie", en: "Romania", lat: 45.94, lon: 24.97 },
+  { fr: "Royaume-Uni", en: "United Kingdom", lat: 55.38, lon: -3.44 },
+  { fr: "Russie", en: "Russia", lat: 61.52, lon: 105.32 },
+  { fr: "Rwanda", en: "Rwanda", lat: -1.94, lon: 29.87 },
+  { fr: "Salvador", en: "El Salvador", lat: 13.79, lon: -88.90 },
+  { fr: "Sénégal", en: "Senegal", lat: 14.50, lon: -14.45 },
+  { fr: "Serbie", en: "Serbia", lat: 44.02, lon: 21.01 },
+  { fr: "Seychelles", en: "Seychelles", lat: -4.68, lon: 55.49 },
+  { fr: "Sierra Leone", en: "Sierra Leone", lat: 8.46, lon: -11.78 },
+  { fr: "Singapour", en: "Singapore", lat: 1.35, lon: 103.82 },
+  { fr: "Slovaquie", en: "Slovakia", lat: 48.67, lon: 19.70 },
+  { fr: "Slovénie", en: "Slovenia", lat: 46.15, lon: 15.00 },
+  { fr: "Somalie", en: "Somalia", lat: 5.15, lon: 46.20 },
+  { fr: "Soudan", en: "Sudan", lat: 12.86, lon: 30.22 },
+  { fr: "Soudan du Sud", en: "South Sudan", lat: 6.88, lon: 31.31 },
+  { fr: "Sri Lanka", en: "Sri Lanka", lat: 7.87, lon: 80.77 },
+  { fr: "Suède", en: "Sweden", lat: 60.13, lon: 18.64 },
+  { fr: "Suisse", en: "Switzerland", lat: 46.82, lon: 8.23 },
+  { fr: "Suriname", en: "Suriname", lat: 3.92, lon: -56.03 },
+  { fr: "Syrie", en: "Syria", lat: 34.80, lon: 39.00 },
+  { fr: "Tadjikistan", en: "Tajikistan", lat: 38.86, lon: 71.28 },
+  { fr: "Taïwan", en: "Taiwan", lat: 23.70, lon: 120.96 },
+  { fr: "Tanzanie", en: "Tanzania", lat: -6.37, lon: 34.89 },
+  { fr: "Tchad", en: "Chad", lat: 15.45, lon: 18.73 },
+  { fr: "Thaïlande", en: "Thailand", lat: 15.87, lon: 100.99 },
+  { fr: "Togo", en: "Togo", lat: 8.62, lon: 0.82 },
+  { fr: "Trinité-et-Tobago", en: "Trinidad and Tobago", lat: 10.69, lon: -61.22 },
+  { fr: "Tunisie", en: "Tunisia", lat: 33.89, lon: 9.54 },
+  { fr: "Turkménistan", en: "Turkmenistan", lat: 38.97, lon: 59.56 },
+  { fr: "Turquie", en: "Turkey", lat: 38.96, lon: 35.24 },
+  { fr: "Ukraine", en: "Ukraine", lat: 48.38, lon: 31.17 },
+  { fr: "Uruguay", en: "Uruguay", lat: -32.52, lon: -55.77 },
+  { fr: "Venezuela", en: "Venezuela", lat: 6.42, lon: -66.59 },
+  { fr: "Viêt Nam", en: "Vietnam", lat: 14.06, lon: 108.28 },
+  { fr: "Yémen", en: "Yemen", lat: 15.55, lon: 48.52 },
+  { fr: "Zambie", en: "Zambia", lat: -13.13, lon: 27.85 },
+  { fr: "Zimbabwe", en: "Zimbabwe", lat: -19.02, lon: 29.15 }
+];
+
+const ROUNDS = [
+  { id: "ex1", label: "Exemple 1 (France)", target: "France", img: "images/exemple_1_france.png", isExample: true },
+  { id: "ex2", label: "Exemple 2 (Canada)", target: "Canada", img: "images/exemple_2_canada.png", isExample: true },
+  { id: "p1", label: "Pays #1", target: "Japon", img: "images/pays_1.png", isExample: false },
+  { id: "p2", label: "Pays #2", target: "Brésil", img: "images/pays_2.png", isExample: false },
+  { id: "p3", label: "Pays #3", target: "Côte d'Ivoire", img: "images/pays_3.png", isExample: false },
+  { id: "p4", label: "Pays #4", target: "Nouvelle-Zélande", img: "images/pays_4.png", isExample: false },
+  { id: "p5", label: "Pays #5", target: "Suisse", img: "images/pays_5.png", isExample: false },
+];
+
+let currentRound = ROUNDS[2]; // Démarre sur Pays #1
+let revealed = false;
+let historyByRound = {};
+ROUNDS.forEach(r => historyByRound[r.id] = []);
+
+function normalize(str) {
+  return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+function getCountry(name) {
+  const n = normalize(name);
+  return COUNTRIES.find(c => normalize(c.fr) === n || normalize(c.en) === n);
+}
+
+// Formule de Haversine (km)
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+// Cap initial (bearing) -> 8 directions cardinales + flèche
+function getDirection(lat1, lon1, lat2, lon2) {
+  const toRad = d => d * Math.PI / 180;
+  const toDeg = r => r * 180 / Math.PI;
+  const y = Math.sin(toRad(lon2 - lon1)) * Math.cos(toRad(lat2));
+  const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+            Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lon2 - lon1));
+  const brng = (toDeg(Math.atan2(y, x)) + 360) % 360;
+  const dirs = [
+    { arrow: "⬆️", label: "N" },
+    { arrow: "↗️", label: "NE" },
+    { arrow: "➡️", label: "E" },
+    { arrow: "↘️", label: "SE" },
+    { arrow: "⬇️", label: "S" },
+    { arrow: "↙️", label: "SO" },
+    { arrow: "⬅️", label: "O" },
+    { arrow: "↖️", label: "NO" }
+  ];
+  return dirs[Math.round(brng / 45) % 8];
+}
+
+// Proximité façon Tradle / Worldle (sur 20 000 km max)
+function getProximity(distKm) {
+  return Math.max(0, Math.round((1 - distKm / 20000) * 100));
+}
+
+function getSquares(prox) {
+  if (prox === 100) return "🟩🟩🟩🟩🟩";
+  const green = Math.floor(prox / 20);
+  const yellow = (prox % 20) >= 10 ? 1 : 0;
+  const white = Math.max(0, 5 - green - yellow);
+  return "🟩".repeat(green) + "🟨".repeat(yellow) + "⬜".repeat(white);
+}
+
+const roundsBar = document.getElementById("roundsBar");
+const targetDisplay = document.getElementById("targetDisplay");
+const toggleRevealBtn = document.getElementById("toggleRevealBtn");
+const openImageLink = document.getElementById("openImageLink");
+const countryInput = document.getElementById("countryInput");
+const suggestionsBox = document.getElementById("suggestionsBox");
+const guessesList = document.getElementById("guessesList");
+const submitBtn = document.getElementById("submitBtn");
+const resetBtn = document.getElementById("resetBtn");
+
+function renderRounds() {
+  roundsBar.innerHTML = "";
+  ROUNDS.forEach(r => {
+    const btn = document.createElement("button");
+    btn.className = "round-btn" + (r.id === currentRound.id ? " active" : "");
+    btn.textContent = r.label;
+    btn.onclick = () => {
+      currentRound = r;
+      revealed = r.isExample;
+      renderRounds();
+      renderTarget();
+      renderGuesses();
+      countryInput.focus();
+    };
+    roundsBar.appendChild(btn);
+  });
+}
+
+function renderTarget() {
+  targetDisplay.textContent = revealed ? currentRound.target : "•••••••• (masqué)";
+  toggleRevealBtn.textContent = revealed ? "🙈 Masquer la réponse" : "👁️ Afficher la réponse";
+  openImageLink.href = currentRound.img;
+}
+
+function renderGuesses() {
+  const list = historyByRound[currentRound.id];
+  if (!list.length) {
+    guessesList.innerHTML = '<div class="empty-state">Aucune proposition pour cette manche.</div>';
+    return;
+  }
+  guessesList.innerHTML = "";
+  list.forEach((g, idx) => {
+    const row = document.createElement("div");
+    row.className = "guess-row" + (g.win ? " win" : "");
+    const copyText = g.win
+      ? `🎉 ${g.country} — 0 km • 100% 🟩🟩🟩🟩🟩`
+      : `${g.country} — ${g.dist.toLocaleString("fr-FR")} km • ${g.dir.arrow} (${g.dir.label}) • ${g.prox}% ${g.squares}`;
+    row.innerHTML = `
+      <div class="guess-country">${idx + 1}. ${g.country}</div>
+      <div class="guess-dist">${g.dist.toLocaleString("fr-FR")} km</div>
+      <div class="guess-dir">${g.win ? "🎉" : g.dir.arrow + " " + g.dir.label}</div>
+      <div class="guess-prox">${g.prox}%</div>
+      <div class="guess-squares">${g.squares}</div>
+      <button class="btn-small" title="Copier pour le chat">📋</button>
+    `;
+    row.querySelector("button").onclick = () => {
+      navigator.clipboard.writeText(copyText);
+      const b = row.querySelector("button");
+      b.textContent = "✅";
+      setTimeout(() => b.textContent = "📋", 1000);
+    };
+    guessesList.appendChild(row);
+  });
+}
+
+let selectedIdx = -1;
+let currentMatches = [];
+
+function updateSuggestions() {
+  const q = normalize(countryInput.value);
+  if (!q) {
+    suggestionsBox.style.display = "none";
+    currentMatches = [];
+    return;
+  }
+  currentMatches = COUNTRIES.filter(c =>
+    normalize(c.fr).includes(q) || normalize(c.en).includes(q)
+  ).slice(0, 8);
+
+  if (!currentMatches.length) {
+    suggestionsBox.style.display = "none";
+    return;
+  }
+  selectedIdx = 0;
+  suggestionsBox.innerHTML = currentMatches.map((c, i) => `
+    <div class="suggestion-item ${i === 0 ? "selected" : ""}" data-idx="${i}">
+      <span>${c.fr}</span>
+      <span style="color:var(--muted);font-size:12px;">${c.en}</span>
+    </div>
+  `).join("");
+  suggestionsBox.style.display = "block";
+  suggestionsBox.querySelectorAll(".suggestion-item").forEach(el => {
+    el.onmousedown = (e) => {
+      e.preventDefault();
+      const idx = parseInt(el.dataset.idx, 10);
+      countryInput.value = currentMatches[idx].fr;
+      suggestionsBox.style.display = "none";
+      submitGuess();
+    };
+  });
+}
+
+function submitGuess() {
+  let guess = getCountry(countryInput.value);
+  if (!guess && currentMatches.length > 0) {
+    guess = currentMatches[Math.max(0, selectedIdx)];
+  }
+  if (!guess) {
+    countryInput.style.borderColor = "#ef4444";
+    setTimeout(() => countryInput.style.borderColor = "", 800);
+    return;
+  }
+  const target = getCountry(currentRound.target);
+  const win = guess.fr === target.fr;
+  const dist = win ? 0 : haversineKm(guess.lat, guess.lon, target.lat, target.lon);
+  const dir = win ? { arrow: "🎉", label: "TROUVÉ" } : getDirection(guess.lat, guess.lon, target.lat, target.lon);
+  const prox = win ? 100 : getProximity(dist);
+  const squares = getSquares(prox);
+
+  historyByRound[currentRound.id].push({
+    country: guess.fr,
+    dist,
+    dir,
+    prox,
+    squares,
+    win
+  });
+
+  countryInput.value = "";
+  suggestionsBox.style.display = "none";
+  currentMatches = [];
+  renderGuesses();
+}
+
+countryInput.addEventListener("input", updateSuggestions);
+countryInput.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown" && currentMatches.length) {
+    e.preventDefault();
+    selectedIdx = (selectedIdx + 1) % currentMatches.length;
+    suggestionsBox.querySelectorAll(".suggestion-item").forEach((el, i) =>
+      el.classList.toggle("selected", i === selectedIdx)
+    );
+  } else if (e.key === "ArrowUp" && currentMatches.length) {
+    e.preventDefault();
+    selectedIdx = (selectedIdx - 1 + currentMatches.length) % currentMatches.length;
+    suggestionsBox.querySelectorAll(".suggestion-item").forEach((el, i) =>
+      el.classList.toggle("selected", i === selectedIdx)
+    );
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    submitGuess();
+  } else if (e.key === "Escape") {
+    suggestionsBox.style.display = "none";
+  }
+});
+
+submitBtn.onclick = submitGuess;
+toggleRevealBtn.onclick = () => { revealed = !revealed; renderTarget(); };
+resetBtn.onclick = () => { historyByRound[currentRound.id] = []; renderGuesses(); };
+
+renderRounds();
+renderTarget();
+renderGuesses();
+</script>
+</body>
+</html>
